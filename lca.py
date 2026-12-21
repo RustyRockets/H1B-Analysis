@@ -9,8 +9,8 @@ the same raw files always produce the same cleaned table.
 Key choices (each explained where it happens):
   * Each fiscal year's Excel files are found in data/ by name and cached as
     Parquet on first load, because parsing ~250 MB of .xlsx takes minutes.
-    A year may have one file per quarter (FY2023) or a single cumulative
-    file (the FY2026 Q3 release).
+    A file may cover one quarter or several: the FY2026 Q3 file is cumulative
+    (October-June), while the Q4 file holds only July-September.
   * The files can overlap: in FY2023 ~100k cases appear in more than one.
     We keep one row per CASE_NUMBER (its most recent appearance).
   * Wages are converted to annual figures so hourly/weekly/monthly offers can
@@ -75,15 +75,9 @@ def load_quarter(fiscal_year: int, q: int) -> pd.DataFrame:
     return df
 
 
-def load_raw(fiscal_year: int = 2023, through_quarter: int = 4) -> pd.DataFrame:
-    """Stack a fiscal year's files, tagging each row with the quarter file it came from.
-
-    `through_quarter` ignores files released after that quarter. Case statuses are
-    as of each file's release, so this reproduces what was known at that point
-    in the year and lets two years be compared at the same stage.
-    """
-    frames = [load_quarter(fiscal_year, q).assign(SOURCE_QUARTER=q)
-              for q in source_files(fiscal_year) if q <= through_quarter]
+def load_raw(fiscal_year: int = 2023) -> pd.DataFrame:
+    """Stack every file for a fiscal year, tagging each row with the quarter file it came from."""
+    frames = [load_quarter(fiscal_year, q).assign(SOURCE_QUARTER=q) for q in source_files(fiscal_year)]
     return pd.concat(frames, ignore_index=True)
 
 
@@ -171,6 +165,6 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     return annualize_wages(out)
 
 
-def load_lca(fiscal_year: int = 2023, through_quarter: int = 4) -> pd.DataFrame:
+def load_lca(fiscal_year: int = 2023) -> pd.DataFrame:
     """One call to get a fiscal year's de-duplicated, cleaned table (all visa classes, all statuses)."""
-    return clean(deduplicate(load_raw(fiscal_year, through_quarter))).assign(FISCAL_YEAR=fiscal_year)
+    return clean(deduplicate(load_raw(fiscal_year))).assign(FISCAL_YEAR=fiscal_year)
