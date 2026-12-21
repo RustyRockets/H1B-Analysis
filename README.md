@@ -6,8 +6,8 @@ include employer, job, location and wage details for each case.
 
 - **Part 1** explores fiscal year 2023 (1 Oct 2022 – 30 Sep 2023, ~540,000 cases) in depth. It covers who files, for
   which jobs, where, at what pay, and how employer business models differ.
-- **Part 2** compares FY2023 with FY2026. DOL has published FY2026 only through Q3, so the comparison uses the same
-  October–June window for both years.
+- **Part 2** compares FY2023 with FY2026. It uses DOL's FY2026 Q3 release, so both years cover the same
+  October–June window.
 
 **→ Start with [`h1b_lca_analysis.ipynb`](h1b_lca_analysis.ipynb).** It is saved with
 outputs, so it can be read on GitHub without running anything.
@@ -17,20 +17,22 @@ outputs, so it can be read on GitHub without running anything.
 **FY2023**
 - **The raw quarterly files overlap.** About 100k cases (≈18%) appear in two files and are double-counted if the files are simply stacked.
 - **Certification is near-automatic.** Median decision time is 7 days, and under 0.5% of H-1B LCAs are denied.
-- **The cap lottery sets the calendar.** 23% of certified LCAs request a start date of 1 October 2023.
+- **The cap lottery sets the calendar.** 23% of certified LCAs request a start date in October 2023.
 - **Demand is concentrated.** The top 1% of ~51,000 employers file half of all LCAs. Two thirds are computer/math occupations.
-- **Pay varies with place and employer type.** Software developer median offers range from \$99k (MI) to \$164k (CA).
+- **Pay varies with job, place and employer type.** Occupation explains more of the variation than state does. Software developer median offers range from \$99k (MI) to \$164k (CA).
   H-1B-dependent employers put about two thirds of jobs at wage Level II with a median premium over the prevailing wage of zero,
   while other employers' median premium is about 10%.
 - **Most LCAs are not new hires.** Only about a third include new employment.
 
 **FY2023 → FY2026 (Oct–Jun of each year)**
 - **Volume is up modestly.** Certified LCAs rose 5%, worker positions 12%, and the number of distinct employers 21%.
-- **Almost no LCAs were decided after 1 October 2025.** The gap lasted the rest of the month, coinciding with the federal government shutdown, and the backlog cleared in mid-November.
-- **IT services shrank and big tech/AI grew.** LCAs from H-1B-dependent employers fell 15% (share 29% → 23%), while Amazon, Apple, Meta, Nvidia and Tesla grew.
+- **Almost no LCAs were decided after 1 October 2025.** The gap lasted the rest of the month, while the federal government shutdown had DOL's filing system offline, and the backlog cleared in mid-November.
+- **IT services shrank and big tech split.** LCAs from H-1B-dependent employers fell 15% (share 29% → 23%), while Amazon, Apple, Meta, Nvidia and Tesla
+  grew and Google, Microsoft and Intel fell.
 - **The job mix broadened.** Data scientists more than doubled, while software developers fell 10%.
 - **Wages rose with the floor.** Median offers were up about 15% (nominal), with an unchanged ratio to the prevailing wage.
   Prevailing wages based on private salary surveys tripled.
+- **New hiring shifted toward the cap lottery.** New-hire LCAs starting in October rose 55%, while all other new-hire LCAs fell about 36%.
 
 See the summaries in sections 11 and 12.6 of the notebook for the full findings and caveats. In particular, an LCA is not
 an approved visa, and the wage is the offered wage, not the wage actually paid.
@@ -64,9 +66,10 @@ Later runs load in seconds.
     └── LCA_Disclosure_Data_FY2026_Q3.xlsx       # download separately (not in git)
 ```
 
-`lca.load_lca(fiscal_year)` returns a cleaned table for any year whose files are in `data/`. The main cleaning steps are:
+`lca.load_lca(fiscal_year)` returns a cleaned table for any year whose files are in `data/`
+(add `through_quarter=3` to ignore later releases). The main cleaning steps are:
 
-1. Stack that year's files (FY2023 has one per quarter; FY2026 so far is one cumulative file).
+1. Stack that year's files (FY2023 has one per quarter; the FY2026 Q3 release is one cumulative file).
 2. Keep one row per `CASE_NUMBER`, using its latest appearance so the case status is current.
 3. Normalise employer names (case, commas and word-final periods) so the same company matches across files and years.
 4. Convert offered and prevailing wages to annual amounts, and conservatively repair filings that entered an annual
